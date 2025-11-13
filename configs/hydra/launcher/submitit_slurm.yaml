@@ -1,0 +1,17 @@
+﻿# @package hydra.launcher
+_target_: hydra_plugins.hydra_submitit_launcher.submitit_launcher.SlurmLauncher
+submitit_folder: ${hydra.sweep.dir}/.submitit/${exp.run_name}
+timeout_min: ${slurm.timeout_min}
+cpus_per_task: ${slurm.cpus_per_task}
+gpus_per_node: ${ddp.devices}
+tasks_per_node: ${ddp.devices}
+mem_gb: ${slurm.mem_gb}
+nodes: ${ddp.nodes}
+name: ${exp.run_name}
+partition: ${slurm.partition}
+comment: ${slurm.comment}
+qos: ${slurm.qos}
+max_num_timeout: 0
+additional_parameters:
+  gres: ${slurm.gres}
+  account: ${oc.env:SLURM_ACCOUNT,}

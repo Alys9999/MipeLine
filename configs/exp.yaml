@@ -1,0 +1,111 @@
+﻿defaults:
+  - hydra/launcher: submitit_slurm
+
+# Top-level experiment descriptor
+exp:
+  run_name: demo-run
+  notes: "Baseline experiment"
+  tags: [baseline, demo]
+
+# Environment and reproducibility controls
+env:
+  seed: 42
+  deterministic: true
+  allow_tf32: false
+  python: 3.10
+  num_workers: 4
+  benchmark: false
+
+# Data configuration
+data:
+  module: dummy
+  params:
+    input_dim: 32
+    output_dim: 10
+    length: 1024
+    batch_size: 32
+    num_workers: 
+
+# Model architecture configuration
+model:
+  module: simple_classifier
+  params:
+    input_dim: 
+    hidden_dim: 64
+    output_dim: 
+
+# Training hyperparameters
+train:
+  accelerator: gpu
+  devices: 
+  strategy: ddp
+  precision: 
+  grad_clip: 1.0
+  max_epochs: 5
+  limit_train_batches: 1.0
+  limit_val_batches: 1.0
+  accumulate_grad_batches: 
+  log_every_n_steps: 50
+  val_check_interval: 1.0
+  enable_progress_bar: true
+  enable_checkpointing: true
+  detect_anomaly: false
+
+checkpoint:
+  local_dir: checkpoints//
+  remote_path: myremote:ner_project/checkpoints/
+  require_remote: true
+  every_n_steps: 1000
+  max_retries: 3
+  backoff_s: 5
+  preflight:
+    enable: true
+    filename_prefix: .preflight
+
+wandb:
+  enable: true
+  mode: online
+  entity: your_entity
+  project: your_project
+  group: 
+  tags: 
+  run_name: -
+
+# Distributed Data Parallel knobs
+ddp:
+  devices: 1
+  nodes: 1
+  precision: 16
+  grad_accum: 1
+
+slurm:
+  partition: gpu-short
+  time: "08:00:00"
+  timeout_min: 480
+  mem_gb: 32
+  cpus_per_task: 4
+  gres: "gpu:1"
+  comment: ""
+  qos: ""
+
+preprocess:
+  enable: false
+  scheduler: threads
+  cluster:
+    cores: 4
+    memory: "8GB"
+    walltime: "00:30:00"
+
+sweeps:
+  enable: false
+  sampler: optuna
+  n_trials: 10
+  params:
+    train.lr:
+      distribution: log_uniform
+      low: 1e-5
+      high: 1e-2
+
+logging:
+  level: INFO
+  rich: true
